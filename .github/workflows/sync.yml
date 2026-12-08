@@ -31,6 +31,18 @@ jobs:
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: python sync/sync_loyverse.py
 
+      - name: Send daily summary email
+        # ส่งสรุปยอดของเมื่อวาน (เวลาไทย) ทางอีเมล อ่านจาก Supabase อย่างเดียว
+        # ถ้ายังไม่ได้ตั้ง secret SMTP_USER / SMTP_APP_PASSWORD จะแค่พิมพ์สรุปใน log
+        continue-on-error: true
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_APP_PASSWORD: ${{ secrets.SMTP_APP_PASSWORD }}
+          SUMMARY_TO: ${{ secrets.SUMMARY_TO }}
+        run: python sync/daily_summary_email.py
+
       - name: Keep scheduled workflow alive
         env:
           GH_TOKEN: ${{ github.token }}
